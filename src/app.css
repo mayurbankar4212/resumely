@@ -1,0 +1,235 @@
+@import "tailwindcss";
+
+.app { @apply min-h-screen text-slate-900; background: linear-gradient(135deg,#f4fbf8,#fff,#edf8ff); }
+.topbar { @apply sticky top-0 z-40 border-b border-teal-100 bg-white/90 backdrop-blur-xl; }
+.topbar-inner { @apply mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-3 px-3 sm:h-[72px] sm:px-6  bg-gray-100; }
+.brand { @apply flex min-w-0 items-center gap-3; }
+.brand-mark { @apply grid h-9 w-9 shrink-0 place-items-center rounded-xl font-serif text-lg text-white; background: linear-gradient(135deg,#0d9488,#06b6d4); box-shadow: 0 8px 20px rgba(13,148,136,.30); }
+.brand-copy { @apply leading-none; }
+.brand-name { @apply font-serif text-xl font-bold tracking-tight sm:text-2xl; }
+.tagline { @apply mt-1 hidden text-xs font-medium text-teal-600 sm:block; }
+.top-actions { @apply flex items-center gap-2; }
+.template-select-wrap { @apply relative; }
+.template-select { @apply h-11 max-w-32 appearance-none rounded-xl border border-slate-400 bg-teal-50 py-0 pl-3 pr-9 text-sm font-semibold text-teal-700 outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-100 sm:max-w-none; }
+.template-select-icon { @apply pointer-events-none absolute right-2.5 top-1/2 h-5 w-5 -translate-y-1/2 text-teal-700; }
+.download-button { @apply flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-white transition sm:px-4; background: linear-gradient(to right,#0d9488,#06b6d4); box-shadow: 0 8px 20px rgba(13,148,136,.28); }
+.download-button svg { @apply h-5 w-5; }
+
+.workspace { @apply mx-auto grid max-w-[1600px] grid-cols-1 lg:h-[calc(100vh-72px)] lg:grid-cols-[396px_minmax(0,1fr)]; }
+.editor-shell { @apply relative bg-white lg:flex lg:border-r lg:border-teal-100; }
+.mobile-section-bar { @apply flex items-center justify-between border-b border-slate-200 bg-gray-100 px-3 py-2 lg:hidden; }
+.mobile-menu-button { @apply flex h-12 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-base font-semibold text-slate-700 shadow-sm; }
+.active-section { @apply rounded-full bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-600; }
+.mobile-section-actions { @apply flex items-center gap-2; }
+.preview-open-button { @apply inline-flex h-10 items-center gap-1.5 rounded-lg bg-teal-600 px-3 text-sm font-semibold text-white; }
+.preview-open-button svg { @apply h-5 w-5; }
+.menu-backdrop { @apply fixed inset-0 z-40 bg-slate-950/35 backdrop-blur-sm lg:hidden; }
+.section-menu { @apply fixed inset-y-0 left-0 z-50 flex w-[290px] -translate-x-full flex-col bg-gray-100 p-4 shadow-2xl transition-transform lg:relative lg:z-auto lg:w-[128px] lg:translate-x-0 lg:border-r lg:border-slate-200 lg:px-2 lg:py-5 lg:shadow-none; }
+.section-menu.open { @apply translate-x-0; }
+.drawer-heading { @apply mb-5 flex items-center justify-between lg:hidden; }
+.drawer-heading span { @apply font-serif text-xl font-bold; }
+.drawer-heading button { @apply grid h-11 w-11 place-items-center rounded-xl border border-slate-200 text-xl; }
+.drawer-heading button svg, .card-title button svg, .skill-list button svg { @apply h-5 w-5; }
+.section-button { @apply mb-2 flex min-h-14 items-center gap-3 rounded-xl border border-transparent p-2 text-left text-base font-bold text-black transition hover:border-teal-100 hover:bg-teal-50 hover:text-teal-700 lg:min-h-[68px] lg:w-full lg:flex-col lg:justify-center lg:gap-1.5 lg:px-1 lg:text-[11px]; }
+.section-button.active { @apply border-teal-600/10 font-bold text-white; background: linear-gradient(135deg,#0d9488,#06b6d4); box-shadow: 0 8px 18px rgba(13,148,136,.28); }
+.section-icon { @apply grid h-8 w-8 place-items-center rounded-lg bg-teal-50 text-teal-600 lg:h-10 lg:w-10; }
+.section-icon svg { @apply h-5 w-5; }
+.section-button.active .section-icon { @apply bg-white/15 text-white; }
+.form-panel { @apply w-full overflow-y-auto p-5 sm:p-7 lg:h-full bg-gray-50  ; }
+
+.section-heading { @apply mb-7; }
+.section-heading p { @apply mb-2 text-xs font-bold uppercase tracking-[0.18em] text-teal-600; }
+.section-heading h1 { @apply font-serif text-3xl sm:text-4xl; }
+.section-heading.with-action { @apply flex items-end justify-between; }
+.field { @apply flex flex-col gap-2 text-sm font-bold text-slate-500; }
+.field input, .field textarea, .modern-input { @apply w-full rounded-xl border border-slate-400 bg-teal-50/40 px-3 py-3 text-base font-normal text-slate-900 outline-none focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-100; }
+.field input::placeholder, .field textarea::placeholder, .modern-input::placeholder { @apply font-light text-slate-400 opacity-100; }
+.personal-fields, .card-fields { @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-1; }
+.field.full { @apply sm:col-span-2 lg:col-span-1; }
+.photo-field { @apply flex items-center gap-4 rounded-2xl border border-teal-100 bg-teal-50/30 p-2; }
+.photo-field img, .photo-placeholder { @apply h-20 w-20 shrink-0 rounded-2xl object-cover; }
+.photo-editor-preview { @apply origin-center overflow-hidden; }
+.photo-placeholder { @apply grid place-items-center bg-teal-100 text-teal-600; }
+.photo-placeholder svg { @apply h-10 w-10; }
+.photo-field strong { @apply block text-sm text-slate-700; }
+.photo-upload { @apply mt-2 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-teal-600 px-2.5 text-xs font-semibold text-white; }
+.photo-upload svg { @apply h-4 w-4; }
+.photo-upload input { @apply sr-only; }
+.photo-remove { @apply mt-2 block text-sm font-semibold text-slate-500; }
+.photo-actions { @apply flex items-center gap-3; }
+.photo-crop { @apply mt-2 inline-flex items-center gap-1 text-sm font-semibold text-teal-600; }
+.photo-crop svg { @apply h-5 w-5; }
+.photo-adjustments { @apply rounded-2xl border border-teal-100 bg-white p-4; }
+.photo-adjustment-heading { @apply mb-3 flex items-center justify-between; }
+.photo-adjustment-heading strong { @apply text-sm text-slate-700; }
+.photo-adjustment-heading button { @apply text-sm font-semibold text-teal-600; }
+.photo-adjustments label { @apply grid grid-cols-[70px_1fr_45px] items-center gap-2 text-sm text-slate-600; }
+.photo-adjustments label + label { @apply mt-2; }
+.photo-adjustments input { @apply accent-teal-600; }
+.photo-adjustments label span { @apply text-right text-xs text-slate-500; }
+.field-hint { @apply mt-3 text-sm leading-5 text-slate-400; }
+.editor-card { @apply mb-4 rounded-2xl border border-slate-200 p-3.5 shadow-[0_3px_12px_rgba(15,23,42,.03)] bg-gray-100; }
+.card-title { @apply mb-3.5 flex items-center justify-between text-sm; }
+.card-title button { @apply border-0 bg-transparent text-xl text-slate-400; }
+.add-button { @apply flex items-center gap-1 rounded-lg border border-slate-200 bg-gray-100 px-3 py-2 text-sm font-bold text-slate-600; }
+.add-button svg { @apply h-5 w-5; }
+.project-fields { @apply grid gap-4; }
+.skill-entry { @apply flex gap-2; }
+.modern-input { @apply flex-1; }
+.skill-add { @apply rounded-xl bg-gray-800 px-4 text-base font-semibold text-white; }
+.skill-list { @apply mt-5 flex flex-wrap gap-2; }
+.skill-list span { @apply rounded-full border border-slate-200 bg-gray-100 py-2 pl-3 pr-2 text-sm font-medium text-slate-700; }
+.skill-list button { @apply ml-2 text-slate-400; }
+
+.preview-area { @apply overflow-auto p-3 sm:p-6 lg:p-8 bg-gray-100; }
+.preview-label { @apply mx-auto mb-3 flex max-w-[760px] items-center justify-between; }
+.preview-label > span:first-child { @apply text-xs font-bold uppercase tracking-[0.16em] text-slate-500; }
+.preview-label-actions { @apply flex items-center gap-2; }
+.preview-close-button { @apply hidden h-9 w-9 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600; }
+.preview-close-button svg { @apply h-5 w-5; }
+.preview-backdrop { @apply hidden; }
+.saved { @apply hidden items-center gap-1.5 text-sm text-teal-600 sm:flex; }
+.saved::before { content:""; @apply h-1.5 w-1.5 rounded-full bg-teal-500; }
+.resume { @apply mx-auto w-full max-w-[760px] bg-white px-6 py-9 text-slate-800 sm:px-16 sm:py-[52px]; box-shadow: 0 22px 60px rgba(13,148,136,.18); }
+.resume-header { @apply mb-7 flex items-center gap-5 border-b-2 border-teal-600 pb-5; }
+.resume-header > div { @apply min-w-0; }
+.resume-photo { @apply h-24 w-24 shrink-0 origin-center rounded-2xl bg-slate-100 object-cover; }
+.resume-header h2 { @apply mb-2.5 font-serif text-4xl leading-none sm:text-[44px]; }
+.resume-header p { @apply m-0 text-xs text-slate-500 break-words; }
+.resume section { @apply mt-[22px]; }
+.resume section h3 { @apply mb-3 border-b border-teal-100 pb-1.5 font-serif text-sm uppercase; letter-spacing:1.8px; }
+.resume section > p { @apply my-1 text-sm leading-[1.55]; }
+.resume-item { @apply mb-4; }
+.resume-row { @apply flex justify-between gap-4 text-sm max-sm:flex-col max-sm:gap-1; }
+.resume-row span { @apply shrink-0 text-xs text-slate-500 max-sm:text-left; }
+.company { @apply mt-0.5 text-xs text-slate-500; }
+.resume-skills { @apply flex flex-wrap gap-x-4 gap-y-2 text-sm; }
+
+.crop-modal-backdrop { @apply fixed inset-0 z-[100] grid place-items-center bg-slate-950/55 p-4 backdrop-blur-sm; }
+.crop-modal { @apply w-full max-w-md rounded-2xl bg-white p-4 shadow-2xl sm:p-5; }
+.crop-modal-heading { @apply mb-4 flex items-center justify-between; }
+.crop-modal-heading p { @apply text-xs font-bold uppercase tracking-widest text-teal-600; }
+.crop-modal-heading h2 { @apply font-serif text-2xl; }
+.crop-modal-heading button { @apply grid h-11 w-11 place-items-center rounded-xl border border-slate-200 text-xl; }
+.crop-modal-heading button svg { @apply h-5 w-5; }
+.crop-preview { @apply mx-auto aspect-square w-full max-w-[280px] cursor-grab touch-none overflow-hidden rounded-2xl bg-slate-100 active:cursor-grabbing sm:max-w-[320px]; }
+.crop-preview img { @apply h-full w-full origin-center select-none object-cover; }
+.crop-help { @apply mt-3 text-center text-sm text-slate-500; }
+.crop-controls { @apply mt-4; }
+.crop-controls label { @apply grid grid-cols-[70px_1fr_45px] items-center gap-2 text-sm text-slate-600; }
+.crop-controls label + label { @apply mt-2; }
+.crop-controls input { @apply accent-teal-600; }
+.crop-controls span { @apply text-right text-xs text-slate-500; }
+.crop-actions { @apply mt-5 flex justify-end gap-2; }
+.crop-actions button { @apply rounded-xl px-3 py-2.5 text-sm font-semibold sm:px-4; }
+.crop-cancel { @apply border border-slate-200 text-slate-600; }
+.crop-apply { @apply bg-teal-600 text-white; }
+
+@media (max-width: 639px) {
+	.crop-modal-backdrop { @apply p-3; }
+	.crop-modal { @apply max-h-[calc(100vh-24px)] overflow-y-auto; }
+	.crop-modal-heading h2 { @apply text-xl; }
+	.crop-preview { @apply max-w-[250px]; }
+	.crop-help { @apply text-xs; }
+	.crop-actions { @apply w-full; }
+	.crop-actions button { @apply flex-1; }
+}
+
+.template-modern .resume-header { border-bottom-color:#0d9488; }
+.template-minimal { @apply pt-9; }
+.template-minimal .resume-header { @apply border-t-4 border-b-0 border-teal-500 pt-4; }
+.template-minimal section h3 { @apply border-0 text-teal-600; }
+.template-executive { border-top:14px solid #0d9488; }
+.template-executive .resume-header { border-bottom:3px solid #06b6d4; }
+.template-executive section h3 { border-bottom:2px solid #06b6d4; color:#0d9488; }
+.template-tech .resume-header { @apply border-l-5 border-b-0 border-teal-500 bg-teal-50 px-4 py-3; }
+.template-tech section h3 { @apply border-teal-200 text-teal-700; }
+.template-no-photo .resume-header { @apply gap-0; }
+.template-no-photo .resume-photo { display:none; }
+@media print {
+	* { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+	body { @apply bg-white; }
+	.print-hidden { display:none !important; }
+	.workspace { display:block; }
+	.preview-area,
+	.preview-area.preview-open { position:static !important; display:block !important; width:100%; max-height:none; overflow:visible; @apply bg-white p-0 shadow-none; }
+	.preview-backdrop,
+	.preview-label { display:none !important; }
+	.resume { @apply w-full shadow-none; }
+	.resume-photo { display:block !important; visibility:visible !important; opacity:1 !important; }
+}
+
+@media (max-width: 639px) {
+	html { font-size:15px; }
+	.topbar-inner { @apply h-auto min-h-16 flex-wrap gap-2 py-2; }
+	.brand { @apply gap-2; }
+	.brand-name { @apply text-base sm:text-lg; }
+	.brand-mark { @apply h-8 w-8 text-sm; }
+	.top-actions { @apply min-w-0 gap-1.5; }
+	.template-select { @apply max-w-28 pl-2 pr-8 text-xs; }
+	.download-button { @apply px-2.5; }
+	.workspace { @apply block; }
+	.mobile-section-bar { @apply min-h-16; }
+	.mobile-menu-button { @apply text-sm; }
+	.active-section { @apply text-xs; }
+	.form-panel { @apply p-4; }
+	.section-heading h1 { @apply text-[1.75rem]; }
+	.section-heading p, .field, .field-hint { @apply text-sm; }
+	.field input, .field textarea, .modern-input { @apply text-base; }
+	.editor-card { @apply p-3; }
+	.card-title { @apply text-sm; }
+	.add-button, .skill-add { @apply text-sm; }
+	.preview-area { @apply p-2; }
+	.resume { @apply px-5 py-8; }
+	.resume-header { @apply items-start gap-3; }
+	.resume-header h2 { @apply text-3xl; }
+	.resume-header p { @apply text-[11px]; }
+	.resume section h3 { @apply text-[13px]; }
+	.resume section > p, .resume-row, .company, .resume-skills { @apply text-xs; }
+}
+
+@media (max-width: 1023px) {
+	.preview-area { display:none; }
+	.preview-area.preview-open {
+		@apply fixed inset-x-3 bottom-3 top-24 z-[60] block rounded-2xl p-3 shadow-2xl;
+		max-height:calc(100vh - 7.75rem);
+	}
+	.preview-backdrop { @apply fixed inset-0 z-[55] block bg-slate-950/50 backdrop-blur-sm lg:hidden; }
+	.preview-close-button { @apply grid; }
+}
+
+@media (min-width: 1024px) {
+	.preview-open-button,
+	.preview-backdrop,
+	.preview-close-button { @apply hidden; }
+}
+
+@media (max-width: 380px) {
+	.topbar-inner { @apply gap-1 px-2; }
+	.brand { @apply gap-1.5; }
+	.brand-mark { @apply h-7 w-7 text-sm; }
+	.brand-name { @apply text-base; }
+	.download-button span { @apply sr-only; }
+	.download-button { @apply h-11 w-11 justify-center px-0; }
+	.template-select { @apply max-w-24 text-[11px]; }
+	.mobile-menu-button { @apply px-2.5 text-sm; }
+	.active-section { @apply max-w-28 truncate; }
+	.resume { @apply px-4; }
+	.resume-header h2 { @apply text-[1.75rem]; }
+	.resume-header { @apply flex-col; }
+	.resume section h3 { @apply text-xs; }
+	.photo-field { @apply items-start; }
+	.photo-adjustments label { @apply grid-cols-[62px_1fr_40px]; }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+	.workspace { @apply block; }
+	.editor-shell { @apply block; }
+	.form-panel { @apply mx-auto max-w-2xl; }
+	.preview-area { @apply p-6; }
+}
+
+@media (min-width: 1024px) {
+	.section-button { font-size:0.75rem; }
+	.field input, .field textarea, .modern-input { font-size:1rem; }
+}

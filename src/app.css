@@ -46,6 +46,17 @@
 .field input::placeholder, .field textarea::placeholder, .modern-input::placeholder { @apply font-light text-slate-400 opacity-100; }
 .personal-fields, .card-fields { @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-1; }
 .field.full { @apply sm:col-span-2 lg:col-span-1; }
+.location-field > label { @apply text-sm font-bold text-slate-500; }
+.location-autocomplete { @apply relative; }
+.location-suggestions { @apply absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-xl; }
+.location-suggestion { @apply flex w-full items-start gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-700 hover:bg-teal-50; }
+.location-suggestion.active { @apply bg-teal-50 text-teal-700; }
+.location-suggestion > svg { @apply mt-0.5 h-4 w-4 shrink-0 text-teal-600; }
+.location-suggestion > span { @apply flex min-w-0 flex-col; }
+.location-suggestion small { @apply mt-0.5 text-xs font-normal text-slate-500; }
+.location-search-status { @apply m-0 px-3 py-2.5 text-sm font-normal text-slate-500; }
+.location-attribution { @apply text-xs font-normal leading-5 text-slate-400; }
+.location-attribution a { @apply text-teal-700 underline; }
 .photo-field { @apply flex items-center gap-4 rounded-2xl border border-teal-100 bg-teal-50/30 p-2; }
 .photo-field img, .photo-placeholder { @apply h-20 w-20 shrink-0 rounded-2xl object-cover; }
 .photo-editor-preview { @apply origin-center overflow-hidden; }
@@ -95,7 +106,10 @@
 .resume-header > div { @apply min-w-0; }
 .resume-photo { @apply h-24 w-24 shrink-0 origin-center rounded-2xl bg-slate-100 object-cover; }
 .resume-header h2 { @apply mb-2.5 font-serif text-4xl leading-none sm:text-[44px]; }
-.resume-header p { @apply m-0 text-xs text-slate-500 break-words; }
+.resume-contact { @apply flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-slate-500; }
+.resume-contact > span { @apply flex min-w-0 items-center gap-1.5 break-words; }
+.resume-contact svg { @apply h-3.5 w-3.5 shrink-0 text-teal-600; }
+.resume-contact > span > span { @apply min-w-0 break-words; }
 .resume section { @apply mt-[22px]; }
 .resume section h3 { @apply mb-3 border-b border-teal-100 pb-1.5 font-serif text-sm uppercase; letter-spacing:1.8px; }
 .resume section > p { @apply my-1 text-sm leading-[1.55]; }

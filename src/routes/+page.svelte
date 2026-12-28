@@ -3,8 +3,23 @@
 	import { tick } from 'svelte';
 
 	type Experience = { company: string; role: string; duration: string; description: string };
-	type Education = { degree: string; institution: string; year: string };
+	type Education = { degree: string; fieldOfStudy: string; institution: string; year: string };
 	type Project = { name: string; description: string; link: string };
+	type LocationSuggestion = { label: string; subtitle: string };
+	type PhotonFeature = {
+		properties: {
+			name?: string;
+			city?: string;
+			district?: string;
+			county?: string;
+			state?: string;
+			country?: string;
+			osm_key?: string;
+			osm_value?: string;
+			type?: string;
+		};
+	};
+	type PhotonResponse = { features: PhotonFeature[] };
 
 	let personal = $state({
 		name: '',
@@ -12,6 +27,13 @@
 		phone: '',
 		address: ''
 	});
+	let locationSuggestions = $state<LocationSuggestion[]>([]);
+	let locationDropdownOpen = $state(false);
+	let locationSearchLoading = $state(false);
+	let locationSearchError = $state('');
+	let activeLocationSuggestion = $state(-1);
+	let locationSearchTimer: ReturnType<typeof setTimeout> | undefined;
+	let locationSearchController: AbortController | undefined;
 	let summary = $state('');
 	let experiences = $state<Experience[]>([
 		{
@@ -24,6 +46,7 @@
 	let education = $state<Education[]>([
 		{
 			degree: '',
+			fieldOfStudy: '',
 			institution: '',
 			year: ''
 		}
@@ -59,6 +82,121 @@
 		activeSection = section;
 		mobileMenuOpen = false;
 	}
+	function formatLocation(feature: PhotonFeature): LocationSuggestion | null {
+		const properties = feature.properties;
+		if (
+			properties.osm_key !== 'place' &&
+			properties.osm_value !== 'administrative' &&
+			!['city', 'county', 'state', 'country', 'village', 'town', 'suburb', 'district', 'locality', 'region'].includes(
+				properties.type ?? ''
+			)
+		) {
+			return null;
+		}
+
+		const label =
+			properties.name ||
+			properties.city ||
+			properties.district ||
+			properties.county ||
+			properties.state ||
+			properties.country;
+		if (!label) return null;
+
+		const subtitle = Array.from(
+			new Set(
+				[properties.city, properties.state, properties.country].filter(
+					(part): part is string => Boolean(part) && part !== label
+				)
+			)
+		).join(', ');
+		return { label, subtitle };
+	}
+	async function fetchLocationSuggestions(query: string, controller: AbortController) {
+		try {
+			const response = await fetch(
+				`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=10&lang=en`,
+				{ signal: controller.signal }
+			);
+			if (!response.ok) throw new Error(`Location search failed with status ${response.status}`);
+			const data = (await response.json()) as PhotonResponse;
+			locationSuggestions = Array.from(
+				new Map(
+					data.features
+						.map(formatLocation)
+						.filter((suggestion): suggestion is LocationSuggestion => suggestion !== null)
+						.map((suggestion) => [`${suggestion.label},${suggestion.subtitle}`, suggestion])
+				).values()
+			);
+		} catch {
+			if (!controller.signal.aborted) {
+				locationSearchError =
+					"Location suggestions couldn't be loaded. You can still add a location manually.";
+			}
+		} finally {
+			if (locationSearchController === controller) {
+				locationSearchLoading = false;
+				locationSearchController = undefined;
+			}
+		}
+	}
+	function searchLocations(event: Event) {
+		const query = (event.currentTarget as HTMLInputElement).value.trim();
+		clearTimeout(locationSearchTimer);
+		locationSearchController?.abort();
+		locationSearchController = undefined;
+		locationSuggestions = [];
+		activeLocationSuggestion = -1;
+		locationSearchError = '';
+		locationSearchLoading = false;
+
+		if (query.length < 2) {
+			locationDropdownOpen = false;
+			return;
+		}
+
+		locationDropdownOpen = true;
+		locationSearchTimer = setTimeout(() => {
+			const controller = new AbortController();
+			locationSearchController = controller;
+			locationSearchLoading = true;
+			void fetchLocationSuggestions(query, controller);
+		}, 300);
+	}
+	function chooseLocation(label: string) {
+		clearTimeout(locationSearchTimer);
+		locationSearchController?.abort();
+		locationSearchController = undefined;
+		personal.address = label;
+		locationSuggestions = [];
+		locationDropdownOpen = false;
+		locationSearchLoading = false;
+		locationSearchError = '';
+		activeLocationSuggestion = -1;
+	}
+	function handleLocationKeydown(event: KeyboardEvent) {
+		if (event.key === 'ArrowDown' && locationDropdownOpen) {
+			event.preventDefault();
+			activeLocationSuggestion = Math.min(
+				activeLocationSuggestion + 1,
+				locationSuggestions.length
+			);
+		} else if (event.key === 'ArrowUp' && locationDropdownOpen) {
+			event.preventDefault();
+			activeLocationSuggestion = Math.max(activeLocationSuggestion - 1, 0);
+		} else if (event.key === 'Enter' && activeLocationSuggestion >= 0) {
+			event.preventDefault();
+			if (activeLocationSuggestion === 0) {
+				chooseLocation(personal.address.trim());
+			} else {
+				const location = locationSuggestions[activeLocationSuggestion - 1];
+				if (location) chooseLocation([location.label, location.subtitle].filter(Boolean).join(', '));
+			}
+		} else if (event.key === 'Escape') {
+			locationDropdownOpen = false;
+			activeLocationSuggestion = -1;
+		}
+	}
 	function addExperience() {
 		experiences = [...experiences, { company: '', role: '', duration: '', description: '' }];
 	}
@@ -66,7 +204,7 @@
 		experiences = experiences.filter((_, i) => i !== index);
 	}
 	function addEducation() {
-		education = [...education, { degree: '', institution: '', year: '' }];
+		education = [...education, { degree: '', fieldOfStudy: '', institution: '', year: '' }];
 	}
 	function removeEducation(index: number) {
 		education = education.filter((_, i) => i !== index);
@@ -335,7 +473,83 @@
 							Email address<input type="email" placeholder="aarav.sharma@gmail.com" bind:value={personal.email} />
 						</label>
 						<label class="field">Phone number<input placeholder="+91 98765 43210" bind:value={personal.phone} /></label>
-						<label class="field full">Location<input placeholder="Bengaluru, Karnataka" bind:value={personal.address} /></label>
+						<div class="field full location-field">
+							<label for="location-input">Location</label>
+							<div class="location-autocomplete">
+								<input
+									id="location-input"
+									placeholder="Search city, region, or country"
+									autocomplete="off"
+									role="combobox"
+									aria-autocomplete="list"
+									aria-expanded={locationDropdownOpen}
+									aria-controls="location-suggestions"
+									aria-activedescendant={
+										activeLocationSuggestion >= 0
+											? `location-option-${activeLocationSuggestion}`
+											: undefined
+									}
+									bind:value={personal.address}
+									oninput={searchLocations}
+									onkeydown={handleLocationKeydown}
+								/>
+								{#if locationDropdownOpen}
+									<div class="location-suggestions" id="location-suggestions">
+										{#if locationSearchLoading}
+											<p class="location-search-status" role="status">Searching locations…</p>
+										{:else if locationSearchError}
+											<p class="location-search-status" role="alert">{locationSearchError}</p>
+										{/if}
+										<div role="listbox" aria-label="Location suggestions">
+											<button
+												type="button"
+												id="location-option-0"
+												class={[
+													'location-suggestion',
+													{ active: activeLocationSuggestion === 0 }
+												]}
+												role="option"
+												aria-selected={activeLocationSuggestion === 0}
+												onmouseenter={() => (activeLocationSuggestion = 0)}
+												onclick={() => chooseLocation(personal.address.trim())}
+											>
+												<Icon icon="mdi:plus" />
+												<span>Add "{personal.address.trim()}"</span>
+											</button>
+											{#each locationSuggestions as suggestion, index (suggestion.label + suggestion.subtitle)}
+												<button
+													type="button"
+													id={`location-option-${index + 1}`}
+													class={[
+														'location-suggestion',
+														{ active: activeLocationSuggestion === index + 1 }
+													]}
+													role="option"
+													aria-selected={activeLocationSuggestion === index + 1}
+													onmouseenter={() => (activeLocationSuggestion = index + 1)}
+													onclick={() =>
+														chooseLocation(
+															[suggestion.label, suggestion.subtitle].filter(Boolean).join(', ')
+														)}
+												>
+													<Icon icon="mdi:map-marker-outline" />
+													<span>
+														<strong>{suggestion.label}</strong>
+														{#if suggestion.subtitle}
+															<small>{suggestion.subtitle}</small>
+														{/if}
+													</span>
+												</button>
+											{/each}
+										</div>
+										{#if !locationSearchLoading && !locationSearchError && !locationSuggestions.length}
+											<p class="location-search-status">No matches found. You can add your typed location.</p>
+										{/if}
+									</div>
+								{/if}
+							</div>
+
+						</div>
 					</div>
 				{:else if activeSection === 'Summary'}
 					<div class="section-heading"><p>Profile</p></div>
@@ -355,13 +569,14 @@
 								</button>
 							</div>
 							<div class="card-fields">
-								<label class="field">Company<input placeholder="Infosys" bind:value={experience.company} /></label><label
-									class="field"
-								>
+								<label class="field">Company<input placeholder="Infosys" bind:value={experience.company} /></label>
+								<label class="field">
 									Role<input placeholder="Senior Software Engineer" bind:value={experience.role} />
-								</label><label class="field full">
+								</label>
+								<label class="field full">
 									Duration<input placeholder="Jun 2021 - Present" bind:value={experience.duration} />
-								</label><label class="field full">
+								</label>
+								<label class="field full">
 									Description<textarea rows="4" placeholder="Led a team delivering scalable web applications for Indian and global clients..." bind:value={experience.description}></textarea>
 								</label>
 							</div>
@@ -373,7 +588,7 @@
 					</div>
 					{#each education as item, i (i)}<div class="editor-card">
 							<div class="card-title">
-								<strong>{item.degree || 'New education'}</strong><button
+								<strong>{item.degree || item.fieldOfStudy || 'New education'}</strong><button
 									onclick={() => removeEducation(i)}
 									aria-label="Remove education"
 								>
@@ -382,10 +597,17 @@
 							</div>
 							<div class="card-fields">
 								<label class="field full">
-									Degree / qualification<input placeholder="B.Tech in Computer Science" bind:value={item.degree} />
-								</label><label class="field">
-									Institution<input placeholder="IIT Delhi" bind:value={item.institution} />
-								</label><label class="field">Graduation year<input placeholder="2018" bind:value={item.year} /></label>
+									Degree<input placeholder="Bachelor of Technology" bind:value={item.degree} />
+								</label>
+								<label class="field full">
+									Field of study<input placeholder="Computer Science" bind:value={item.fieldOfStudy} />
+								</label>
+								<label class="field">
+									School<input placeholder="Boston University" bind:value={item.institution} />
+								</label>
+								<label class="field">
+									Graduation year<input placeholder="2018" bind:value={item.year} />
+								</label>
 							</div>
 						</div>{/each}
 				{:else if activeSection === 'Skills'}
@@ -464,15 +686,21 @@
 					{/if}
 					<div>
 						<h2>{personal.name || 'Your name'}</h2>
-						<p>
-							{personal.email}{personal.phone ? ` · ${personal.phone}` : ''}{personal.address
-								? ` · ${personal.address}`
-								: ''}
-						</p>
+						<div class="resume-contact">
+							{#if personal.email}
+								<span><Icon icon="mdi:email-outline" /><span>{personal.email}</span></span>
+							{/if}
+							{#if personal.phone}
+								<span><Icon icon="mdi:phone-outline" /><span>{personal.phone}</span></span>
+							{/if}
+							{#if personal.address}
+								<span><Icon icon="mdi:map-marker-outline" /><span>{personal.address}</span></span>
+							{/if}
+						</div>
 					</div>
 				</header>
 				{#if summary}<section>
-						<h3>Profile</h3>
+						<h3>About</h3>
 						<p>{summary}</p>
 					</section>{/if}
 				{#if experiences.some((item) => item.company || item.role)}<section>
@@ -487,13 +715,15 @@
 									<p>{item.description}</p>
 								</div>{/if}{/each}
 					</section>{/if}
-				{#if education.some((item) => item.degree || item.institution)}<section>
+				{#if education.some((item) => item.degree || item.fieldOfStudy || item.institution)}<section>
 						<h3>Education</h3>
-						{#each education as item, i (i)}{#if item.degree || item.institution}<div
+						{#each education as item, i (i)}{#if item.degree || item.fieldOfStudy || item.institution}<div
 									class="resume-item"
 								>
 									<div class="resume-row">
-										<strong>{item.degree}</strong><span>{item.year}</span>
+										<strong>
+											{item.degree}{#if item.degree && item.fieldOfStudy} in {/if}{item.fieldOfStudy}
+										</strong><span>{item.year}</span>
 									</div>
 									<div class="company">{item.institution}</div>
 								</div>{/if}{/each}
